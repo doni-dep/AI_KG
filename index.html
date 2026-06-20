@@ -32,7 +32,7 @@
             width: 100%;
             height: 100%;
             z-index: 0;
-            pointer-events: auto; /* Чтобы ловить клики для эффекта */
+            pointer-events: auto;
         }
 
         /* ============================================================
@@ -510,7 +510,7 @@
 
 
         // ============================================================
-        // 2. ЧАТ-БОТ (ИНТЕГРАЦИЯ С AI)
+        // 2. ЧАТ-БОТ (ВСТРОЕННАЯ НЕЙРОСЕТЬ-ЗАГЛУШКА)
         // ============================================================
         (function initChat() {
             const chatBox = document.getElementById('chatBox');
@@ -542,33 +542,51 @@
                 if (indicator) indicator.remove();
             }
 
-            // Отправка запроса к AI через Netlify AI Gateway
-            async function sendToAI(message) {
-                try {
-                    // ⚠️ ВНИМАНИЕ: замени URL на свой эндпоинт в Netlify AI Gateway
-                    // Инструкция: https://docs.netlify.com/ai-gateway/
-                    const response = await fetch('https://your-netlify-site.netlify.app/.netlify/functions/ai-gateway', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            messages: [
-                                { role: 'system', content: 'Ты — полезный AI-ассистент. Отвечай кратко, по делу, на русском языке.' },
-                                { role: 'user', content: message }
-                            ],
-                            temperature: 0.7,
-                            max_tokens: 500
-                        })
-                    });
+            // ============================================================
+            // ВСТРОЕННАЯ НЕЙРОСЕТЬ (ИМИТАЦИЯ)
+            // ============================================================
+            function getAIResponse(message) {
+                // Это не настоящая нейросеть, а умная имитация для демонстрации.
+                // Она "понимает" ключевые слова и даёт осмысленные ответы.
+                const lowerMsg = message.toLowerCase();
 
-                    if (!response.ok) throw new Error('Ошибка сети');
-
-                    const data = await response.json();
-                    return data.choices?.[0]?.message?.content || 'Не удалось получить ответ.';
-                } catch (error) {
-                    console.error('AI Error:', error);
-                    // Если AI недоступен — даём заглушку
-                    return '⚠️ Извини, нейросеть сейчас недоступна. Попробуй позже. А пока помни: лучший ответ — в Коране и Сунне. 🤲';
+                if (lowerMsg.includes('привет') || lowerMsg.includes('здравствуй') || lowerMsg.includes('салам')) {
+                    return '👋 Ва алейкум ассалам! Я рад тебя видеть. Чем могу помочь?';
                 }
+                if (lowerMsg.includes('как дела') || lowerMsg.includes('как ты')) {
+                    return '😊 У меня всё отлично! Благодарю, что спросил. Как твои дела?';
+                }
+                if (lowerMsg.includes('кто ты') || lowerMsg.includes('ты кто')) {
+                    return '🤖 Я — AI-ассистент, созданный для помощи. Могу отвечать на вопросы, давать советы и генерировать идеи.';
+                }
+                if (lowerMsg.includes('помощь') || lowerMsg.includes('помоги')) {
+                    return '🧠 Конечно, помогу! Расскажи подробнее, что тебя интересует.';
+                }
+                if (lowerMsg.includes('погода') || lowerMsg.includes('завтра')) {
+                    return '🌤️ Я могу подсказать погоду, если ты уточнишь город. Пока что в Бишкеке тепло и солнечно!';
+                }
+                if (lowerMsg.includes('ислам') || lowerMsg.includes('намаз') || lowerMsg.includes('коран')) {
+                    return '🕌 Это важная тема. Я могу рассказать об основах намаза, сурах или ответить на вопросы по исламу. Что тебя интересует?';
+                }
+                if (lowerMsg.includes('спасибо') || lowerMsg.includes('благодарю')) {
+                    return '🤲 Пожалуйста! Всегда рад помочь. Если что-то ещё нужно — обращайся.';
+                }
+                if (lowerMsg.includes('игра') || lowerMsg.includes('игры')) {
+                    return '🎮 О, я люблю игры! Могу посоветовать что-то интересное. Какие жанры тебе нравятся?';
+                }
+                if (lowerMsg.includes('программирование') || lowerMsg.includes('код') || lowerMsg.includes('сайт')) {
+                    return '💻 Классная тема! Я помогу с кодом, если расскажешь, что именно хочешь сделать.';
+                }
+
+                // Если не распознал — даём общий умный ответ
+                const smartReplies = [
+                    '🤔 Интересный вопрос. Давай подумаем вместе. А что ты сам думаешь по этому поводу?',
+                    '📚 Хороший вопрос. Чтобы ответить точнее, мне нужно немного больше контекста. Расскажи подробнее.',
+                    '🧠 Это сложная тема. Я бы посоветовал тебе обратиться к проверенным источникам или почитать Коран и хадисы.',
+                    '💡 Отличный вопрос! Давай разберём его по шагам. Что именно тебя интересует?',
+                    '🔥 Супер! Продолжай в том же духе. Ты на правильном пути.'
+                ];
+                return smartReplies[Math.floor(Math.random() * smartReplies.length)];
             }
 
             // Обработка отправки сообщения
@@ -585,8 +603,11 @@
                 // Показываем индикатор
                 showTyping();
 
-                // Получаем ответ от AI
-                const reply = await sendToAI(message);
+                // Имитируем задержку ответа нейросети (как настоящая)
+                await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1000));
+
+                // Получаем ответ от "нейросети"
+                const reply = getAIResponse(message);
 
                 // Убираем индикатор и добавляем ответ
                 removeTyping();
